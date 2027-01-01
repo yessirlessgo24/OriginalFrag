@@ -1,0 +1,50 @@
+name: Build FragsOS ISO
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman -Syu --noconfirm archiso rsync squashfs-tools unzip
+
+      - name: Unzip kit and assemble FragsOS profile
+        run: |
+          rm -rf /tmp/kit /tmp/fragsos-profile /tmp/archiso-work /tmp/archiso-out
+          mkdir -p /tmp/kit /tmp/fragsos-profile /tmp/archiso-work /tmp/archiso-out
+          unzip -o fragsos-bootable-kit.zip -d /tmp/kit
+          cp -a /usr/share/archiso/configs/releng/. /tmp/fragsos-profile/
+          rm -f /tmp/fragsos-profile/airootfs/etc/os-release
+          cp -a /tmp/kit/fragsos-archiso/airootfs/. /tmp/fragsos-profile/airootfs/
+          cp -f /tmp/kit/fragsos-archiso/pacman.conf /tmp/fragsos-profile/pacman.conf
+          {
+            cat /tmp/fragsos-profile/packages.x86_64
+            cat /tmp/kit/fragsos-archiso/packages.x86_64
+          } | grep -Ev '^(#|$)' | sort -u > /tmp/fragsos-profile/packages.x86_64.tmp
+          mv /tmp/fragsos-profile/packages.x86_64.tmp /tmp/fragsos-profile/packages.x86_64
+          sed -i 's/^iso_name=.*/iso_name="fragsos"/' /tmp/fragsos-profile/profiledef.sh
+          sed -i 's/^iso_label=.*/iso_label="FRAGSOS_$(date +%Y%m)"/' /tmp/fragsos-profile/profiledef.sh
+          sed -i 's/^iso_publisher=.*/iso_publisher="FragsOS"/' /tmp/fragsos-profile/profiledef.sh
+          sed -i 's/^iso_application=.*/iso_application="FragsOS Live\/Install Media"/' /tmp/fragsos-profile/profiledef.sh
+
+      - name: Build bootable FragsOS ISO
+        run: |
+          mkarchiso -v -w /tmp/archiso-work -o /tmp/archiso-out /tmp/fragsos-profile
+          ls -lh /tmp/archiso-out
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fragsos-x86_64-iso
+          path: /tmp/archiso-out/*.iso
