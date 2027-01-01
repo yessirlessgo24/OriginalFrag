@@ -23,7 +23,13 @@ jobs:
         run: |
           pacman-key --init
           pacman-key --populate archlinux
-          pacman -Syu --noconfirm archiso rsync squashfs-tools
+          pacman -Syu --noconfirm archiso rsync squashfs-tools zstd
+
+      - name: Free compact build disk
+        run: |
+          pacman -Scc --noconfirm
+          rm -rf /tmp/* /var/cache/pacman/pkg/*
+          df -h /
 
       - name: Assemble FragsOS profile
         run: |
@@ -42,6 +48,7 @@ jobs:
           sed -i 's/^iso_label=.*/iso_label="FRAGSOS_$(date +%Y%m)"/' /tmp/fragsos-profile/profiledef.sh
           sed -i 's/^iso_publisher=.*/iso_publisher="FragsOS"/' /tmp/fragsos-profile/profiledef.sh
           sed -i 's/^iso_application=.*/iso_application="FragsOS Live\/Install Media"/' /tmp/fragsos-profile/profiledef.sh
+          sed -i 's/^airootfs_image_tool_options=.*/airootfs_image_tool_options=(-comp zstd -Xcompression-level 6 -b 1M)/' /tmp/fragsos-profile/profiledef.sh
 
       - name: Build bootable FragsOS ISO
         run: |

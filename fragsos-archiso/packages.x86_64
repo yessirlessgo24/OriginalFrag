@@ -11,14 +11,11 @@ slurp
 swaybg
 foot
 wofi
-btrfs-progs
-snapper
 sudo
 nano
 git
 fastfetch
 btop
-yazi
 power-profiles-daemon
 steam
 lutris
@@ -30,6 +27,3 @@ mesa
 vulkan-radeon
 vulkan-intel
 lib32-mesa
-firefox
-libreoffice-fresh
-vlc
