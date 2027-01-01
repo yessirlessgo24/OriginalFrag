@@ -1,0 +1,13 @@
+FRAGSOS - FASTEST BOOTABLE USB STEPS
+1. Create a free github.com repository.
+2. Upload the .github/ and fragsos-archiso/ folders plus this file.
+3. Open Actions -> Build FragsOS ISO -> Run workflow.
+4. Download fragsos-x86_64-iso and open it to get the .iso file.
+5. Flash to a 16 GB+ USB with Rufus (rufus.ie): GPT / UEFI / FAT32 / DD Image mode.
+6. Reboot into your Boot Menu (F12 / F11 / F8 / Esc) and pick the USB drive.
+
+POWER CONTROLS (once booted / installed):
+  Sleep:     systemctl suspend
+  Restart:   systemctl reboot
+  Power off: systemctl poweroff
+(Downloads and Steam games stay saved permanently once installed to your SSD/hard drive.)

@@ -13,26 +13,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Cache pacman packages
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/pacman/pkg
+          key: fragsos-pacman-${{ runner.arch }}-${{ hashFiles('fragsos-archiso/packages.x86_64') }}
+
       - name: Install build tools
         run: |
           pacman-key --init
           pacman-key --populate archlinux
-          pacman -Syu --noconfirm archiso rsync squashfs-tools unzip
+          pacman -Syu --noconfirm archiso rsync squashfs-tools
 
-      - name: Unzip kit and assemble FragsOS profile
+      - name: Assemble FragsOS profile
         run: |
-          rm -rf /tmp/kit /tmp/fragsos-profile /tmp/archiso-work /tmp/archiso-out
-          mkdir -p /tmp/kit /tmp/fragsos-profile /tmp/archiso-work /tmp/archiso-out
-          KIT_ZIP="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
-          test -n "$KIT_ZIP"
-          unzip -o "$KIT_ZIP" -d /tmp/kit
+          rm -rf /tmp/fragsos-profile /tmp/archiso-work /tmp/archiso-out
+          mkdir -p /tmp/fragsos-profile /tmp/archiso-work /tmp/archiso-out
           cp -a /usr/share/archiso/configs/releng/. /tmp/fragsos-profile/
           rm -f /tmp/fragsos-profile/airootfs/etc/os-release
-          cp -a /tmp/kit/fragsos-archiso/airootfs/. /tmp/fragsos-profile/airootfs/
-          cp -f /tmp/kit/fragsos-archiso/pacman.conf /tmp/fragsos-profile/pacman.conf
+          cp -a fragsos-archiso/airootfs/. /tmp/fragsos-profile/airootfs/
+          cp -f fragsos-archiso/pacman.conf /tmp/fragsos-profile/pacman.conf
           {
             cat /tmp/fragsos-profile/packages.x86_64
-            cat /tmp/kit/fragsos-archiso/packages.x86_64
+            cat fragsos-archiso/packages.x86_64
           } | grep -Ev '^(#|$)' | sort -u > /tmp/fragsos-profile/packages.x86_64.tmp
           mv /tmp/fragsos-profile/packages.x86_64.tmp /tmp/fragsos-profile/packages.x86_64
           sed -i 's/^iso_name=.*/iso_name="fragsos"/' /tmp/fragsos-profile/profiledef.sh
@@ -42,10 +45,6 @@ jobs:
 
       - name: Build bootable FragsOS ISO
         run: |
-          # QEMU/UTM TCG can trigger watchdog false positives and does not need
-          # proprietary NVIDIA userspace. Keep the live ISO bootable across
-          # virtual and fallback hardware by disabling both paths.
-          sed -i '/^nvidia-open-lts$/d' /tmp/fragsos-profile/packages.x86_64
           mkdir -p /tmp/fragsos-profile/airootfs/etc/systemd/system
           ln -sf /dev/null /tmp/fragsos-profile/airootfs/etc/systemd/system/systemd-nsresourced.service
           find /tmp/fragsos-profile -type f \( -name '*.cfg' -o -name 'grub.cfg' \) -exec sed -i \

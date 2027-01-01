@@ -1,0 +1,26 @@
+{
+  "os": "FragsOS",
+  "uiVersion": "2.0-command-dock",
+  "hostname": "frags-pc",
+  "user": "frags",
+  "language": "English (United States)",
+  "languageCode": "en-US",
+  "archLocale": "en_US.UTF-8",
+  "keyboard": "us",
+  "timezone": "America/Chicago",
+  "performanceProfile": "balanced",
+  "cloudAiBar": false,
+  "includeIsoBuilder": false,
+  "wallpaper": "Synthwave",
+  "colors": {
+    "taskbar": "#21e6ff",
+    "aiBar": "#8b5cff",
+    "startup": "#21e6ff"
+  },
+  "bundles": {
+    "gaming": true,
+    "drivers": true,
+    "stream": false,
+    "everyday": true
+  }
+}
