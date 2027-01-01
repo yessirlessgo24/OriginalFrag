@@ -1,4 +1,12 @@
 linux-lts
+xorg-server
+xorg-xinit
+xorg-twm
+xorg-xclock
+xterm
+xf86-video-fbdev
+xf86-video-vesa
+mesa
 networkmanager
 pipewire
 pipewire-pulse
@@ -26,7 +34,6 @@ wine
 gamemode
 mangohud
 gamescope
-mesa
 vulkan-radeon
 vulkan-intel
 lib32-mesa

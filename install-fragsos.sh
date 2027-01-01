@@ -11,7 +11,11 @@ mkdir -p "$TARGET_HOME/.config/labwc" "$TARGET_HOME/.config/waybar" "$TARGET_HOM
 cp -f "$PROFILE_DIR/airootfs/etc/xdg/labwc/"* "$TARGET_HOME/.config/labwc/"
 cp -f "$PROFILE_DIR/airootfs/etc/xdg/waybar/"* "$TARGET_HOME/.config/waybar/"
 cp -f "$PROFILE_DIR/airootfs/etc/xdg/fragsos/"* "$TARGET_HOME/.config/fragsos/"
+cp -f "$PROFILE_DIR/airootfs/root/.zprofile" "$TARGET_HOME/.zprofile"
+cp -f "$PROFILE_DIR/airootfs/root/.xinitrc" "$TARGET_HOME/.xinitrc"
 chown -R "$TARGET_USER:$TARGET_USER" "$TARGET_HOME/.config/labwc" "$TARGET_HOME/.config/waybar" "$TARGET_HOME/.config/fragsos"
+chown "$TARGET_USER:$TARGET_USER" "$TARGET_HOME/.zprofile" "$TARGET_HOME/.xinitrc"
+chmod 0755 "$TARGET_HOME/.xinitrc"
 if [ -d "$PROFILE_DIR/airootfs/usr/share/pixmaps" ]; then mkdir -p /usr/share/pixmaps && cp -f "$PROFILE_DIR/airootfs/usr/share/pixmaps/"* /usr/share/pixmaps/; fi
 cp -f "$PROFILE_DIR/airootfs/etc/hostname" /etc/hostname
 rm -f /etc/os-release && cp -f "$PROFILE_DIR/airootfs/etc/os-release" /etc/os-release

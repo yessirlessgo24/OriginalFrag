@@ -42,14 +42,20 @@ jobs:
           sed -i 's/^iso_label=.*/iso_label="FRAGSOS_$(date +%Y%m)"/' /tmp/fragsos-profile/profiledef.sh
           sed -i 's/^iso_publisher=.*/iso_publisher="FragsOS"/' /tmp/fragsos-profile/profiledef.sh
           sed -i 's/^iso_application=.*/iso_application="FragsOS Live\/Install Media"/' /tmp/fragsos-profile/profiledef.sh
+          cat > /tmp/fragsos-profile/customize_airootfs.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -e
+          systemctl mask systemd-time-wait-sync.service
+          EOF
+          chmod 0755 /tmp/fragsos-profile/customize_airootfs.sh
 
       - name: Build bootable FragsOS ISO
         run: |
           mkdir -p /tmp/fragsos-profile/airootfs/etc/systemd/system
           ln -sf /dev/null /tmp/fragsos-profile/airootfs/etc/systemd/system/systemd-nsresourced.service
-          find /tmp/fragsos-profile -type f \( -name '*.cfg' -o -name 'grub.cfg' \) -exec sed -i \
-            -e 's/archisolabel=%ARCHISO_LABEL%/archisolabel=%ARCHISO_LABEL% nowatchdog nmi_watchdog=0 mitigations=off/' \
-            -e 's/archisolabel=$label/archisolabel=$label nowatchdog nmi_watchdog=0 mitigations=off/' {} +
+          find /tmp/fragsos-profile -type f \( -name '*.cfg' -o -name '*.conf' -o -name 'grub.cfg' \) -exec sed -i \
+            -e 's/archisolabel=%ARCHISO_LABEL%/archisolabel=%ARCHISO_LABEL% nowatchdog systemd.mask=systemd-time-wait-sync.service/' \
+            -e 's/archisolabel=$label/archisolabel=$label nowatchdog systemd.mask=systemd-time-wait-sync.service/' {} +
           mkarchiso -v -w /tmp/archiso-work -o /tmp/archiso-out /tmp/fragsos-profile
           ls -lh /tmp/archiso-out
 
