@@ -42,6 +42,15 @@ jobs:
 
       - name: Build bootable FragsOS ISO
         run: |
+          # QEMU/UTM TCG can trigger watchdog false positives and does not need
+          # proprietary NVIDIA userspace. Keep the live ISO bootable across
+          # virtual and fallback hardware by disabling both paths.
+          sed -i '/^nvidia-open-lts$/d' /tmp/fragsos-profile/packages.x86_64
+          mkdir -p /tmp/fragsos-profile/airootfs/etc/systemd/system
+          ln -sf /dev/null /tmp/fragsos-profile/airootfs/etc/systemd/system/systemd-nsresourced.service
+          find /tmp/fragsos-profile -type f \( -name '*.cfg' -o -name 'grub.cfg' \) -exec sed -i \
+            -e 's/archisolabel=%ARCHISO_LABEL%/archisolabel=%ARCHISO_LABEL% nowatchdog nmi_watchdog=0 mitigations=off/' \
+            -e 's/archisolabel=$label/archisolabel=$label nowatchdog nmi_watchdog=0 mitigations=off/' {} +
           mkarchiso -v -w /tmp/archiso-work -o /tmp/archiso-out /tmp/fragsos-profile
           ls -lh /tmp/archiso-out
 
