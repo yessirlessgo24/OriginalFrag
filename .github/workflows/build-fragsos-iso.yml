@@ -23,7 +23,9 @@ jobs:
         run: |
           rm -rf /tmp/kit /tmp/fragsos-profile /tmp/archiso-work /tmp/archiso-out
           mkdir -p /tmp/kit /tmp/fragsos-profile /tmp/archiso-work /tmp/archiso-out
-          unzip -o fragsos-bootable-kit.zip -d /tmp/kit
+          KIT_ZIP="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          test -n "$KIT_ZIP"
+          unzip -o "$KIT_ZIP" -d /tmp/kit
           cp -a /usr/share/archiso/configs/releng/. /tmp/fragsos-profile/
           rm -f /tmp/fragsos-profile/airootfs/etc/os-release
           cp -a /tmp/kit/fragsos-archiso/airootfs/. /tmp/fragsos-profile/airootfs/
